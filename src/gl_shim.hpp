@@ -34,4 +34,8 @@ void* filterGetProcAddress(char const* name, void* original);
 // results through untouched.
 bool isInternalLookup();
 
+// Fills `out` with up to `max` of the most recent GL names that resolved to
+// NULL, newest first. Safe to call from a crash handler.
+int recentMissing(char const** out, int max);
+
 } // namespace glcompat

@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCEGLView.hpp>
 
+#include "crash_trace.hpp"
 #include "gl_shim.hpp"
 
 using namespace geode::prelude;
@@ -42,6 +43,7 @@ unsigned int WINAPI hookGlewInit() {
 
 $execute {
     glcompat::setLogger(&logToGeode);
+    glcompat::installCrashTrace();
 
     if (HMODULE gl = GetModuleHandleA("opengl32.dll")) {
         if (auto addr = GetProcAddress(gl, "wglGetProcAddress")) {

@@ -5,7 +5,7 @@
   },
   "id": "carbonine.gl-compat",
   "name": "GL Compat",
-  "version": "v0.1.0",
+  "version": "v0.1.1",
   "developer": "Carbonine",
   "description": "Lets mods that need OpenGL 3 run on OpenGL 2.1, such as CrossOver/Wine on macOS.",
   "early-load": true,

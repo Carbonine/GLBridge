@@ -4,12 +4,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project(gl_compat VERSION 0.1.0)
+project(gl_compat VERSION 0.1.1)
 
 add_library(${PROJECT_NAME} SHARED
     src/main.cpp
     src/gl_shim.cpp
     src/glsl_translate.cpp
+    src/crash_trace.cpp
 )
 
 if (NOT DEFINED ENV{GEODE_SDK})

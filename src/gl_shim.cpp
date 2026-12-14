@@ -687,6 +687,31 @@ void loadWrapReals() {
     }
 }
 
+// True for names like glFooEXT / glBarARB / glBazNV.
+bool looksVendorSpecific(std::string const& name) {
+    size_t n = name.size();
+    size_t upper = 0;
+    while (upper < n && name[n - 1 - upper] >= 'A' && name[n - 1 - upper] <= 'Z') ++upper;
+    if (upper >= 2) return true;
+    // e.g. glFoo3DFX, glBar2SGIS
+    return false;
+}
+
+// Small fixed ring of the most recent lookups that came back NULL, readable
+// from the crash handler without allocating.
+constexpr int kMissingSlots = 8;
+char g_missing[kMissingSlots][64] = {};
+std::atomic<int> g_missingNext{0};
+std::set<std::string> g_missingLogged;
+
+void noteMissing(char const* name) {
+    int i = g_missingNext.fetch_add(1) % kMissingSlots;
+    std::snprintf(g_missing[i], sizeof(g_missing[i]), "%s", name);
+    if (g_missingLogged.insert(name).second && g_missingLogged.size() < 200) {
+        logf(glcompat::LogLevel::Warn, "wglGetProcAddress(%s) returned NULL and no fallback exists", name);
+    }
+}
+
 int g_legacy = -1;
 bool g_patchedOnce = false;
 
@@ -697,6 +722,18 @@ namespace glcompat {
 void setLogger(LogFn fn) { g_logger = fn; }
 
 bool isInternalLookup() { return t_internal > 0; }
+
+int recentMissing(char const** out, int max) {
+    int next = g_missingNext.load();
+    int count = 0;
+    for (int k = 1; k <= kMissingSlots && count < max; ++k) {
+        int i = next - k;
+        if (i < 0) break;
+        char const* s = g_missing[i % kMissingSlots];
+        if (s[0]) out[count++] = s;
+    }
+    return count;
+}
 
 bool isLegacyContext() {
     if (g_legacy >= 0) return g_legacy == 1;
@@ -743,7 +780,10 @@ void patchGlew() {
     for (auto const& e : wrapEntries()) {
         void** slot = glewSlot(e.name);
         if (!slot || !*slot || *slot == e.wrapper) continue;
-        if (!isOurWrapper(*slot)) *e.real = *slot;
+        // Never replace a real pointer we already have: if another mod has
+        // wrapped this slot in the meantime, taking theirs as "real" could
+        // make the two wrappers call each other forever.
+        if (!*e.real && !isOurWrapper(*slot)) *e.real = *slot;
         *slot = e.wrapper;
         ++wrapped;
     }
@@ -751,6 +791,18 @@ void patchGlew() {
     if (filled || wrapped) {
         logf(LogLevel::Info, "Patched GLEW: filled %d missing functions, wrapped %d", filled, wrapped);
         if (!filledNames.empty()) logLong(LogLevel::Debug, "Filled: " + filledNames);
+    }
+    // Report core-looking functions that are still missing.
+    std::string stillMissing;
+    int missingCount = 0;
+    for (auto const& [name, slot] : table.slots) {
+        if (*slot || looksVendorSpecific(name)) continue;
+        ++missingCount;
+        if (stillMissing.size() < 3000) stillMissing += name + " ";
+    }
+    if (missingCount) {
+        logf(LogLevel::Info, "%d core GL functions are still unavailable:", missingCount);
+        logLong(LogLevel::Info, stillMissing);
     }
     g_patchedOnce = true;
 }
@@ -783,6 +835,7 @@ void* filterGetProcAddress(char const* name, void* original) {
     char const* how = "";
     void* p = resolveFallback(n, &how);
     if (p) logf(LogLevel::Debug, "wglGetProcAddress(%s): using %s fallback", name, how);
+    else if (!looksVendorSpecific(n)) noteMissing(name);
     return p;
 }
 
