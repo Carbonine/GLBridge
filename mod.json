@@ -1,0 +1,16 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "id": "carbonine.gl-compat",
+  "name": "GL Compat",
+  "version": "v0.1.0",
+  "developer": "Carbonine",
+  "description": "Lets mods that need OpenGL 3 run on OpenGL 2.1, such as CrossOver/Wine on macOS.",
+  "early-load": true,
+  "tags": ["utility", "performance"],
+  "links": {
+    "source": "https://github.com/Carbonine/geode-gl-compat"
+  }
+}
