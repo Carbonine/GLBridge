@@ -35,8 +35,8 @@ using GLintptr = std::ptrdiff_t;
 using GLsizeiptr = std::ptrdiff_t;
 using GLint64 = std::int64_t;
 using GLuint64 = std::uint64_t;
-struct GLsyncObject;
-using GLsync = GLsyncObject*;
+// Matches GLEW's definition (Geode's precompiled header pulls in glew.h).
+using GLsync = struct __GLsync*;
 
 #define GLC_API __stdcall
 
