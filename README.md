@@ -1,4 +1,4 @@
-# GL Compat (Geode mod)
+# GL Compat for Geode
 
 Runs OpenGL 3 / GLSL 1.30+ mods on an OpenGL 2.1 context, such as Geometry
 Dash under CrossOver or Wine on macOS (which reports `OpenGL 2.1 Metal`).
