@@ -1,4 +1,4 @@
-# GLBridge
+<h1 align="center"><img src="assets/banner.png" alt="GLBridge" width="520"></h1>
 
 OpenGL 3 support for Geode mods on CrossOver/Wine.
 
