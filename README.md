@@ -46,9 +46,20 @@ glslangValidator shader.frag.120.frag
 
 ## Installing
 
-Download **Build Output** from the latest run on the Actions tab, unzip it,
-and put `carbonine.glbridge.geode` in `geode/mods`. If you used an earlier
-build, delete the old `carbonine.gl-compat.geode` first.
+Download `carbonine.glbridge.geode` from the
+[latest release](https://github.com/Carbonine/GLBridge/releases/latest) and
+put it in `geode/mods`. If you used an earlier test build, delete the old
+`carbonine.gl-compat.geode` first.
+
+Development builds are on the Actions tab, in each run's **Build Output**
+artifact.
+
+## Releasing
+
+Add a `## vX.Y.Z` section to [changelog.md](changelog.md), set the same
+version in `mod.json`, then push a tag with that name (`git tag vX.Y.Z && git
+push origin vX.Y.Z`). CI builds the mod and publishes a GitHub release with
+the `.geode` file and that changelog section.
 
 ## License
 
