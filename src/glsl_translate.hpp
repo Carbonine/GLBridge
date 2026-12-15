@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace glcompat {
+namespace glbridge {
 
 enum class ShaderStage { Vertex, Fragment, Other };
 
@@ -44,4 +44,4 @@ bool needsTranslation(std::string const& source);
 
 TranslatedShader translateToGLSL120(std::string const& source, ShaderStage stage);
 
-} // namespace glcompat
+} // namespace glbridge

@@ -4,7 +4,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-project(gl_compat VERSION 0.1.1)
+project(glbridge VERSION 0.2.0)
 
 add_library(${PROJECT_NAME} SHARED
     src/main.cpp

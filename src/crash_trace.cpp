@@ -71,7 +71,7 @@ LONG CALLBACK crashTraceHandler(EXCEPTION_POINTERS* info) {
     if (overflow) {
         // Very little stack is left here, so keep it minimal.
         static char const msg[] =
-            "\r\n=== GL Compat crash trace: stack overflow. Often two hooks calling each other forever. ===\r\n";
+            "\r\n=== GLBridge crash trace: stack overflow. Often two hooks calling each other forever. ===\r\n";
         appendToReport(msg, sizeof(msg) - 1);
         return EXCEPTION_CONTINUE_SEARCH;
     }
@@ -88,7 +88,7 @@ LONG CALLBACK crashTraceHandler(EXCEPTION_POINTERS* info) {
 
     SYSTEMTIME t;
     GetLocalTime(&t);
-    add("\r\n=== GL Compat crash trace %04d-%02d-%02d %02d:%02d:%02d ===\r\n",
+    add("\r\n=== GLBridge crash trace %04d-%02d-%02d %02d:%02d:%02d ===\r\n",
         t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
     add("Exception %08lx at rip=0x%llx, thread %lu\r\n", static_cast<unsigned long>(rec->ExceptionCode),
         static_cast<unsigned long long>(ctx->Rip), GetCurrentThreadId());
@@ -110,7 +110,7 @@ LONG CALLBACK crashTraceHandler(EXCEPTION_POINTERS* info) {
     }
 
     char const* missing[8];
-    int n = glcompat::recentMissing(missing, 8);
+    int n = glbridge::recentMissing(missing, 8);
     if (n > 0) {
         add("GL functions that were looked up and not found (newest first):\r\n");
         for (int i = 0; i < n; ++i) add("  %s\r\n", missing[i]);
@@ -123,21 +123,21 @@ LONG CALLBACK crashTraceHandler(EXCEPTION_POINTERS* info) {
 
 } // namespace
 
-namespace glcompat {
+namespace glbridge {
 
 void installCrashTrace() {
-    // <game folder>\geode\logs\gl-compat-crash.txt
+    // <game folder>\geode\logs\glbridge-crash.txt
     wchar_t exe[MAX_PATH] = {};
     DWORD n = GetModuleFileNameW(nullptr, exe, MAX_PATH);
     if (n == 0 || n >= MAX_PATH) return;
     wchar_t* slash = std::wcsrchr(exe, L'\\');
     if (!slash) return;
     *(slash + 1) = 0;
-    std::swprintf(g_reportPath, sizeof(g_reportPath) / sizeof(wchar_t), L"%lsgeode\\logs\\gl-compat-crash.txt", exe);
+    std::swprintf(g_reportPath, sizeof(g_reportPath) / sizeof(wchar_t), L"%lsgeode\\logs\\glbridge-crash.txt", exe);
 
     // First in line, so we see the exception before anyone else swallows or
     // rewrites it.
     AddVectoredExceptionHandler(1, &crashTraceHandler);
 }
 
-} // namespace glcompat
+} // namespace glbridge

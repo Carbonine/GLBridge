@@ -8,12 +8,12 @@ using namespace geode::prelude;
 
 namespace {
 
-void logToGeode(glcompat::LogLevel level, char const* message) {
+void logToGeode(glbridge::LogLevel level, char const* message) {
     switch (level) {
-        case glcompat::LogLevel::Debug: log::debug("{}", message); break;
-        case glcompat::LogLevel::Info: log::info("{}", message); break;
-        case glcompat::LogLevel::Warn: log::warn("{}", message); break;
-        case glcompat::LogLevel::Error: log::error("{}", message); break;
+        case glbridge::LogLevel::Debug: log::debug("{}", message); break;
+        case glbridge::LogLevel::Info: log::info("{}", message); break;
+        case glbridge::LogLevel::Warn: log::warn("{}", message); break;
+        case glbridge::LogLevel::Error: log::error("{}", message); break;
     }
 }
 
@@ -25,8 +25,8 @@ WglGetProcAddressFn s_wglGetProcAddress = nullptr;
 PROC WINAPI hookWglGetProcAddress(LPCSTR name) {
     // Calling the hooked address from inside the detour reaches the original.
     PROC original = s_wglGetProcAddress(name);
-    if (glcompat::isInternalLookup()) return original;
-    return reinterpret_cast<PROC>(glcompat::filterGetProcAddress(name, reinterpret_cast<void*>(original)));
+    if (glbridge::isInternalLookup()) return original;
+    return reinterpret_cast<PROC>(glbridge::filterGetProcAddress(name, reinterpret_cast<void*>(original)));
 }
 
 using GlewInitFn = unsigned int(WINAPI*)();
@@ -35,15 +35,15 @@ GlewInitFn s_glewInit = nullptr;
 // glew32!glewInit. GLEW resets its function table here, so patch it again.
 unsigned int WINAPI hookGlewInit() {
     unsigned int result = s_glewInit();
-    glcompat::patchGlew();
+    glbridge::patchGlew();
     return result;
 }
 
 } // namespace
 
 $execute {
-    glcompat::setLogger(&logToGeode);
-    glcompat::installCrashTrace();
+    glbridge::setLogger(&logToGeode);
+    glbridge::installCrashTrace();
 
     if (HMODULE gl = GetModuleHandleA("opengl32.dll")) {
         if (auto addr = GetProcAddress(gl, "wglGetProcAddress")) {
@@ -69,16 +69,16 @@ $execute {
 
     // If the game already made its GL context, patch right away so mods that
     // load after us see a complete function table.
-    if (wglGetCurrentContext()) glcompat::patchGlew();
+    if (wglGetCurrentContext()) glbridge::patchGlew();
 }
 
 $on_game(ModsLoaded) {
-    glcompat::onFrame();
+    glbridge::onFrame();
 }
 
-class $modify(GLCompatEGLView, CCEGLView) {
+class $modify(GLBridgeEGLView, CCEGLView) {
     void swapBuffers() {
-        glcompat::onFrame();
+        glbridge::onFrame();
         CCEGLView::swapBuffers();
     }
 };

@@ -73,9 +73,9 @@ constexpr GLenum GL_ALREADY_SIGNALED_ = 0x911A;
 // explicit location in a program that also has explicit ones.
 constexpr GLint kVirtualBase = 1024;
 
-glcompat::LogFn g_logger = nullptr;
+glbridge::LogFn g_logger = nullptr;
 
-void logf(glcompat::LogLevel level, char const* fmt, ...) {
+void logf(glbridge::LogLevel level, char const* fmt, ...) {
     if (!g_logger) return;
     char buf[2048];
     va_list ap;
@@ -85,7 +85,7 @@ void logf(glcompat::LogLevel level, char const* fmt, ...) {
     g_logger(level, buf);
 }
 
-void logLong(glcompat::LogLevel level, std::string const& text) {
+void logLong(glbridge::LogLevel level, std::string const& text) {
     if (!g_logger) return;
     // Geode's log is happier with moderately sized lines.
     size_t start = 0;
@@ -394,7 +394,7 @@ void* realProc(std::string const& name) {
 // --- Shader and program tracking --------------------------------------------
 
 struct ShaderInfo {
-    glcompat::ShaderStage stage;
+    glbridge::ShaderStage stage;
     bool translated = false;
     std::string translatedSource;
     std::map<std::string, int> attribLocations;
@@ -504,7 +504,7 @@ void GLC_API w_ShaderSource(GLuint shader, GLsizei count, GLchar const* const* s
         else src.append(strings[i]);
     }
 
-    if (!glcompat::needsTranslation(src)) {
+    if (!glbridge::needsTranslation(src)) {
         g_shaders.erase(shader);
         r_ShaderSource(shader, count, strings, lengths);
         return;
@@ -512,11 +512,11 @@ void GLC_API w_ShaderSource(GLuint shader, GLsizei count, GLchar const* const* s
 
     GLint type = 0;
     if (r_GetShaderiv) r_GetShaderiv(shader, GL_SHADER_TYPE_, &type);
-    auto stage = type == GL_VERTEX_SHADER_ ? glcompat::ShaderStage::Vertex
-        : type == GL_FRAGMENT_SHADER_ ? glcompat::ShaderStage::Fragment
-        : glcompat::ShaderStage::Other;
+    auto stage = type == GL_VERTEX_SHADER_ ? glbridge::ShaderStage::Vertex
+        : type == GL_FRAGMENT_SHADER_ ? glbridge::ShaderStage::Fragment
+        : glbridge::ShaderStage::Other;
 
-    auto t = glcompat::translateToGLSL120(src, stage);
+    auto t = glbridge::translateToGLSL120(src, stage);
     ShaderInfo info;
     info.stage = stage;
     info.translated = t.translated;
@@ -526,9 +526,9 @@ void GLC_API w_ShaderSource(GLuint shader, GLsizei count, GLchar const* const* s
     info.samplerBindings = std::move(t.samplerBindings);
 
     if (++g_translatedCount <= 64) {
-        logf(glcompat::LogLevel::Info, "Translated %s shader %u from GLSL %d to 1.20 (%zu attrib, %zu uniform locations)",
-            stage == glcompat::ShaderStage::Vertex ? "vertex" : stage == glcompat::ShaderStage::Fragment ? "fragment" : "other",
-            shader, glcompat::glslVersionOf(src), info.attribLocations.size(), info.uniformLocations.size());
+        logf(glbridge::LogLevel::Info, "Translated %s shader %u from GLSL %d to 1.20 (%zu attrib, %zu uniform locations)",
+            stage == glbridge::ShaderStage::Vertex ? "vertex" : stage == glbridge::ShaderStage::Fragment ? "fragment" : "other",
+            shader, glbridge::glslVersionOf(src), info.attribLocations.size(), info.uniformLocations.size());
     }
 
     char const* ptr = info.translatedSource.c_str();
@@ -547,9 +547,9 @@ void GLC_API w_CompileShader(GLuint shader) {
     GLsizei len = 0;
     if (r_GetShaderInfoLog) r_GetShaderInfoLog(shader, static_cast<GLsizei>(log.size()), &len, log.data());
     log.resize(len > 0 ? static_cast<size_t>(len) : 0);
-    logf(glcompat::LogLevel::Error, "Translated shader %u failed to compile:", shader);
-    logLong(glcompat::LogLevel::Error, log);
-    logLong(glcompat::LogLevel::Error, "--- translated source ---\n" + it->second.translatedSource);
+    logf(glbridge::LogLevel::Error, "Translated shader %u failed to compile:", shader);
+    logLong(glbridge::LogLevel::Error, log);
+    logLong(glbridge::LogLevel::Error, "--- translated source ---\n" + it->second.translatedSource);
 }
 
 void GLC_API w_LinkProgram(GLuint program) {
@@ -588,8 +588,8 @@ void GLC_API w_LinkProgram(GLuint program) {
         GLsizei len = 0;
         if (r_GetProgramInfoLog) r_GetProgramInfoLog(program, static_cast<GLsizei>(log.size()), &len, log.data());
         log.resize(len > 0 ? static_cast<size_t>(len) : 0);
-        logf(glcompat::LogLevel::Error, "Program %u with translated shaders failed to link:", program);
-        logLong(glcompat::LogLevel::Error, log);
+        logf(glbridge::LogLevel::Error, "Program %u with translated shaders failed to link:", program);
+        logLong(glbridge::LogLevel::Error, log);
         return;
     }
 
@@ -708,7 +708,7 @@ void noteMissing(char const* name) {
     int i = g_missingNext.fetch_add(1) % kMissingSlots;
     std::snprintf(g_missing[i], sizeof(g_missing[i]), "%s", name);
     if (g_missingLogged.insert(name).second && g_missingLogged.size() < 200) {
-        logf(glcompat::LogLevel::Warn, "wglGetProcAddress(%s) returned NULL and no fallback exists", name);
+        logf(glbridge::LogLevel::Warn, "wglGetProcAddress(%s) returned NULL and no fallback exists", name);
     }
 }
 
@@ -717,7 +717,7 @@ bool g_patchedOnce = false;
 
 } // namespace
 
-namespace glcompat {
+namespace glbridge {
 
 void setLogger(LogFn fn) { g_logger = fn; }
 
@@ -839,4 +839,4 @@ void* filterGetProcAddress(char const* name, void* original) {
     return p;
 }
 
-} // namespace glcompat
+} // namespace glbridge

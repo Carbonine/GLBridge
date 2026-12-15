@@ -5,7 +5,7 @@
 #include <set>
 #include <sstream>
 
-namespace glcompat {
+namespace glbridge {
 
 namespace {
 
@@ -571,4 +571,4 @@ TranslatedShader translateToGLSL120(std::string const& source, ShaderStage stage
     return Translator(stage).run(source);
 }
 
-} // namespace glcompat
+} // namespace glbridge

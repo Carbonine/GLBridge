@@ -10,9 +10,9 @@ int main(int argc, char** argv) {
         std::string path = argv[i];
         std::ifstream f(path);
         std::stringstream ss; ss << f.rdbuf();
-        auto stage = path.find(".frag") != std::string::npos ? glcompat::ShaderStage::Fragment : glcompat::ShaderStage::Vertex;
-        auto r = glcompat::translateToGLSL120(ss.str(), stage);
-        std::string ext = stage == glcompat::ShaderStage::Fragment ? ".frag" : ".vert";
+        auto stage = path.find(".frag") != std::string::npos ? glbridge::ShaderStage::Fragment : glbridge::ShaderStage::Vertex;
+        auto r = glbridge::translateToGLSL120(ss.str(), stage);
+        std::string ext = stage == glbridge::ShaderStage::Fragment ? ".frag" : ".vert";
         std::ofstream(path + ".120" + ext) << r.source;
         std::cout << path << (r.translated ? " translated" : " unchanged");
         for (auto& [n, l] : r.attribLocations) std::cout << " attrib " << n << "=" << l;

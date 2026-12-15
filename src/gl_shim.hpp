@@ -7,7 +7,7 @@
 // functions with the same names as GLEW's macros, so it is kept in its own
 // translation unit.
 
-namespace glcompat {
+namespace glbridge {
 
 enum class LogLevel { Debug, Info, Warn, Error };
 using LogFn = void (*)(LogLevel level, char const* message);
@@ -38,4 +38,4 @@ bool isInternalLookup();
 // NULL, newest first. Safe to call from a crash handler.
 int recentMissing(char const** out, int max);
 
-} // namespace glcompat
+} // namespace glbridge

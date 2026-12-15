@@ -1,4 +1,6 @@
-# GL Compat
+# GLBridge
+
+OpenGL 3 support for Geode mods on CrossOver/Wine.
 
 Some mods (for example Silicate) are written for OpenGL 3 and GLSL 1.30+.
 When Geometry Dash runs through CrossOver or Wine on macOS, the game only gets
@@ -21,4 +23,5 @@ This mod fills the gap at runtime. It does nothing on a normal OpenGL 3+ PC.
   ImGui's) get the same treatment.
 
 If a translated shader still fails to compile, the error and the translated
-source are written to the Geode log.
+source are written to the Geode log. If the game calls a missing function, a
+short report is written to `geode/logs/glbridge-crash.txt`.
