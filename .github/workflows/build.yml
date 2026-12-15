@@ -14,7 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install glslang
-        run: sudo apt-get update && sudo apt-get install -y glslang-tools
+        # The runner image's extra apt sources (e.g. packages.microsoft.com)
+        # sometimes fail to refresh; glslang comes from Ubuntu's own archive,
+        # so don't let those break the install.
+        run: |
+          sudo apt-get update || echo "apt-get update had errors; continuing"
+          sudo apt-get install -y glslang-tools
       - name: Build and run
         run: |
           g++ -std=c++20 -Wall -Wextra -O1 -o translate_test test/translate_test.cpp src/glsl_translate.cpp
