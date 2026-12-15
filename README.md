@@ -1,4 +1,4 @@
-# GLBridge for Geode
+# GLBridge
 
 OpenGL 3 support for Geode mods on CrossOver/Wine.
 
