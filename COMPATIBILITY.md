@@ -1,8 +1,8 @@
 # Mod compatibility
 
 Mods tested with GLBridge on Geometry Dash 2.2091 and Geode v6.1.0, running
-under CrossOver 26.3 (Wine 11.0) on an Apple M4 Pro Mac, where the game gets
-an OpenGL 2.1 context.
+in a Windows 10 bottle on CrossOver 26.3 (Wine 11.0) on an Apple M4 Pro Mac,
+where the game gets an OpenGL 2.1 context.
 
 Tested with GLBridge **v0.1.1** (released as GL Compat; v0.2.0 is the same
 code under the new name).
