@@ -10,8 +10,8 @@ code under the new name).
 | Mod          | Version        | Before fix         | With GLBridge        | Status  | Notes                                      |
 |--------------|----------------|--------------------|----------------------|---------|--------------------------------------------|
 | Mega Hack    | v9             | Crashes opening UI | UI and features work | Works   | Everything works.                          |
-| Silicate     | 1.1.5          | Crashes on startup | UI and levels work   | Works   | Render not tested yet.                     |
-| ծBot (tcBot) | 12/13/26 patch | Crashes on startup | UI opens             | Partial | Crashes on level start (known TCBot issue). |
+| Silicate     | 1.1.5          | Crashes on startup | UI and levels work   | Works   | Render not tested yet                    |
+| ծBot (tcBot) | 12/13/26 patch | Crashes on startup | UI opens             | Partial | Crashes on level start (known tcBot issue). |
 
 Tested a mod that isn't listed here? Open an issue with the mod, its version,
 what happened, and the newest file from `geode/logs` (plus
