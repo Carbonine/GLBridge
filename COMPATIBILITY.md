@@ -9,7 +9,7 @@ code under the new name).
 
 | Mod          | Version        | Before fix         | With GLBridge        | Status  | Notes                                      |
 |--------------|----------------|--------------------|----------------------|---------|--------------------------------------------|
-| Mega Hack    | v9             | Crashes opening UI | UI and features work | Works   | Everything works.                          |
+| Mega Hack    | v9.3.1             | Crashes opening UI | UI and features work | Works   | Everything works.                          |
 | Silicate     | 1.1.5          | Crashes on startup | UI and levels work   | Works   | Render not tested yet                    |
 | ծBot (tcBot) | 12/13/26 patch | Crashes on startup | UI opens             | Partial | Crashes on level start (known tcBot issue). |
 
